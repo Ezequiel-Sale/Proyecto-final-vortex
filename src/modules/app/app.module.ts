@@ -19,6 +19,7 @@ import { SaleModule } from '../sale/sale.module';
 import { ChartModule } from '../chart/chart.module';
 import { PaymentModule } from '../payment/payment.module';
 import { DiscountModule } from '../discount/discount.module';
+import { DeliveryModule } from '../delivery/delivery.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { DiscountModule } from '../discount/discount.module';
     ChartModule,
     PaymentModule,
     DiscountModule,
+    DeliveryModule
   ],
   controllers: [AppController],
   providers: [AppService],

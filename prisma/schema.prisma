@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   SUPERADMIN
   USER
+  DELIVERY
 }
 
 enum Gender {
@@ -28,6 +29,12 @@ enum PaymentStatus {
   CANCELLED
 }
 
+enum DeliverStatus {
+  PENDING
+  NOTDELIVERED
+  DELIVERED  
+}
+
 model User {
   id         String     @id @default(uuid())
   name       String
@@ -41,6 +48,7 @@ model User {
   profile    Profile?
   carts      Cart[]     @relation("UserCarts")
   purchases  Purchase[]
+  deliveries Delivery[]
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
   isDeleted  Boolean    @default(false)
@@ -67,6 +75,7 @@ model Cart {
   updatedAt  DateTime   @updatedAt
   user       User       @relation("UserCarts", fields: [userId], references: [id])
   cartLines  CartLine[]
+  delivery   Delivery?
   sale       Sale?
   payment    Payment?
   discount   Discount?  @relation(fields: [discountId], references: [id])
@@ -105,7 +114,7 @@ model CartLine {
   id        String   @id @default(uuid())
   quantity  Int
   subtotal  Float
-  cartId    String
+  cartId    String   @unique
   cart      Cart     @relation(fields: [cartId], references: [id])
   productId String
   product   Product  @relation(fields: [productId], references: [id])
@@ -243,4 +252,16 @@ model CategoryProduct {
   isDeleted  Boolean  @default(false)
 
   @@unique([productId, categoryId])
+}
+
+model Delivery {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  status    DeliverStatus @default(PENDING)
+  cartId    String   @unique
+  cart      Cart     @relation(fields: [cartId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDeleted Boolean  @default(false)
 }
