@@ -10,24 +10,42 @@ export class DeliveryService {
       where: { id: cartId },
       include: { user: true },
     });
-
+  
     if (!cart) {
       throw new NotFoundException('Cart not found');
     }
-
-    // Crear el delivery con estado inicial "PENDING"
+  
+    const existingDelivery = await this.prisma.delivery.findUnique({
+      where: { cartId },
+    });
+  
+    if (existingDelivery) {
+      if (existingDelivery.status === 'NOTDELIVERED') {
+        const delivery = await this.prisma.delivery.update({
+          where: { id: existingDelivery.id },
+          data: {
+            status: 'PENDING',
+          },
+        });
+        return {
+          delivery,
+          message: 'Delivery updated successfully',
+        }
+      }
+    }
+  
     const delivery = await this.prisma.delivery.create({
       data: {
         cartId,
         userId: cart.userId,
-        status: 'PENDING', // Estado inicial
+        status: 'PENDING',
       },
     });
-
-    return {delivery, message: 'Delivery created successfully'};
+  
+    return { delivery, message: 'Delivery created successfully' };
   }
 
-  async findOnDelivery(id: string) {
+  async findOneDelivery(id: string) {
     const delivery = await this.prisma.delivery.findUnique({
       where: { id },
       include: { cart: true, user: true },
@@ -50,7 +68,7 @@ export class DeliveryService {
   async findAll() {
     const payment = await this.prisma.payment.findMany({
       where: { status: 'COMPLETED' },
-      include: { cart: { include: { user: true, cartLines: { include: { product: true } } } } },
+      include: { cart: { include: { user: true, cartLines: { include: { product: true } }, delivery: true } } },
     })
     if (!payment) {
       throw new NotFoundException('Payment not found');
@@ -61,7 +79,7 @@ export class DeliveryService {
   async findOne(id: string) {
    const payment = await this.prisma.payment.findUnique({
      where: { id, status: 'COMPLETED' },
-     include: { cart: { include: { user: true, cartLines: { include: { product: true } } } } },
+     include: { cart: { include: { user: true, cartLines: { include: { product: true } }, delivery: true } } },
    })
 
     if (!payment) {
@@ -96,7 +114,22 @@ export class DeliveryService {
     return updatedDelivery;
   }
 
-  remove(id: string) {
-    return `This action removes a #${id} delivery`;
+  async remove(id: string) {
+    const delivery = await this.prisma.delivery.findUnique({
+      where: { id },
+      include: { user: true },
+    });
+
+    if (!delivery) {
+      throw new NotFoundException('Delivery not found');
+    }
+
+    const updatedDelivery = await this.prisma.delivery.update({
+      where: { id },
+      data: { status: 'NOTDELIVERED' },
+    });
+
+    return updatedDelivery;
   }
+
 }

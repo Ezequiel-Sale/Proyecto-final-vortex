@@ -23,7 +23,7 @@ export class DeliveryController {
   
   @Get(':id')
   findOneDelivery(@Param('id') id: string) {
-    return this.deliveryService.findOnDelivery(id);
+    return this.deliveryService.findOneDelivery(id);
   }
   @Patch('status/:id')
   updateStatus(@Param('id') id: string, @Body('phone') phone: string) {

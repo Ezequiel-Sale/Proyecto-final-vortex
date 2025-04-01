@@ -53,7 +53,7 @@ export class UsersController {
     return this.usersService.findAll(pagination);
   }
 
-  @Roles(RoleEnum.SUPERADMIN, RoleEnum.USER)
+  @Roles(RoleEnum.SUPERADMIN, RoleEnum.USER, RoleEnum.DELIVERY)
   @ApiOperation({ summary: 'Get user by id' })
   @ApiResponse({ status: 200, description: 'User retrieved successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
