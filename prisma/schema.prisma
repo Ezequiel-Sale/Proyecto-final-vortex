@@ -75,7 +75,7 @@ model Cart {
   updatedAt  DateTime   @updatedAt
   user       User       @relation("UserCarts", fields: [userId], references: [id])
   cartLines  CartLine[]
-  delivery   Delivery?
+  deliveries   Delivery[]
   sale       Sale?
   payment    Payment?
   discount   Discount?  @relation(fields: [discountId], references: [id])
@@ -114,7 +114,7 @@ model CartLine {
   id        String   @id @default(uuid())
   quantity  Int
   subtotal  Float
-  cartId    String   @unique
+  cartId    String   
   cart      Cart     @relation(fields: [cartId], references: [id])
   productId String
   product   Product  @relation(fields: [productId], references: [id])
@@ -259,8 +259,8 @@ model Delivery {
   userId    String
   user      User     @relation(fields: [userId], references: [id])
   status    DeliverStatus @default(PENDING)
-  cartId    String   @unique
-  cart      Cart     @relation(fields: [cartId], references: [id])
+  cartId    String?   
+  cart      Cart?     @relation(fields: [cartId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   isDeleted Boolean  @default(false)

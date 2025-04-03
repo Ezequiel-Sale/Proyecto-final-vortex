@@ -20,6 +20,7 @@ import { ChartModule } from '../chart/chart.module';
 import { PaymentModule } from '../payment/payment.module';
 import { DiscountModule } from '../discount/discount.module';
 import { DeliveryModule } from '../delivery/delivery.module';
+import { WebSocketModule } from '../websockets/websocket.module';
 
 @Module({
   imports: [
@@ -45,7 +46,8 @@ import { DeliveryModule } from '../delivery/delivery.module';
     ChartModule,
     PaymentModule,
     DiscountModule,
-    DeliveryModule
+    DeliveryModule,
+    WebSocketModule
   ],
   controllers: [AppController],
   providers: [AppService],
