@@ -9,50 +9,45 @@ export class DeliveryService {
     private readonly gateway: WebsocketGateway,
   ) {}
   async create(cartId: string) {
-    // Buscar el carrito asociado
     const cart = await this.prisma.cart.findUnique({
-      where: { id: cartId },
-      include: { user: true },
+        where: { id: cartId },
+        include: { user: true },
     });
 
     if (!cart) {
-      throw new NotFoundException('Cart not found');
+        throw new NotFoundException('Cart not found');
     }
 
-    const existingDelivery = await this.prisma.delivery.findUnique({
-      where: { id: cartId },
+    const existingDelivery = await this.prisma.delivery.findFirst({
+        where: { cartId: cartId },
     });
 
     if (existingDelivery) {
-      if (existingDelivery.status === 'NOTDELIVERED') {
-        const delivery = await this.prisma.delivery.update({
-          where: { id: existingDelivery.id },
-          data: {
-            status: 'PENDING',
-          },
-        });
-        this.gateway.sendMessageToUser(cart.userId, `El correo ya tiene tu paquete, pronto lo recibirás en tu domicilio!`);
+        if (existingDelivery.status === 'NOTDELIVERED') {
+            const delivery = await this.prisma.delivery.update({
+                where: { id: existingDelivery.id },
+                data: { status: 'PENDING' },
+            });
 
-        return {
-          delivery,
-          message: 'Delivery updated successfully',
-          
-        };
-      }
-    } 
-    this.gateway.sendMessageToUser(cart.userId, `El correo ya tiene tu paquete, pronto lo recibirás en tu domicilio!`);
+            this.gateway.sendMessageToUser(cart.userId, 'El correo ya tiene tu paquete, pronto lo recibirás en tu domicilio!');
+            return { delivery, message: 'Delivery updated successfully' };
+        }
+        return { existingDelivery, message: 'Delivery already exists' };
+    }
 
-    
+    // Si no existe, creamos uno nuevo
     const delivery = await this.prisma.delivery.create({
-      data: {
-        cartId,
-        userId: cart.userId,
-        status: 'PENDING',
-      },
+        data: {
+            cartId,
+            userId: cart.userId,
+            status: 'PENDING',
+        },
     });
 
+    this.gateway.sendMessageToUser(cart.userId, 'El correo ya tiene tu paquete, pronto lo recibirás en tu domicilio!');
     return { delivery, message: 'Delivery created successfully' };
-  }
+}
+
 
   async findOneDelivery(id: string) {
     const delivery = await this.prisma.delivery.findUnique({
@@ -146,11 +141,16 @@ export class DeliveryService {
       where: { id },
       include: { user: true },
     });
-    console.log("ID recibido en remove:", delivery.user.id);
-
+    
     if (!delivery) {
       throw new NotFoundException('Delivery not found');
     }
+
+    if (!delivery.user) {
+      throw new NotFoundException('User not found for this delivery');
+  }
+  
+    console.log("ID recibido en remove:", delivery.user.id);
 
     this.gateway.sendMessageToUser(delivery.user.id, `Visitamos tu domicilio y no estabas, pronto te visitaremos nuevamente!`);
 
