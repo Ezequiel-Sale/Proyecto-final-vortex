@@ -8,8 +8,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { PrismaService } from '../prisma/prisma.service';
-import { Logger, NotFoundException } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 
 export interface User {
   userId: string;
@@ -34,13 +33,16 @@ export class WebsocketGateway
   private userSockets = new Map<string, string>(); // userId -> socketId
   private logger = new Logger('ChatGateway');
   handleConnection(client: Socket) {
-    const userId = client.handshake.query.userId as string; // Obtener userId del query
+    const userId = client.handshake.query.userId as string;
     if (userId) {
       this.userSockets.set(userId, client.id);
       console.log(`Usuario ${userId} conectado con socket ${client.id}`);
+  
+      // ✅ Emitir estado 'online' al resto
+      this.server.emit('user-status', { userId, status: 'online' });
     }
   }
-
+  
   handleDisconnect(client: Socket) {
     const userId = [...this.userSockets.entries()].find(
       ([_, id]) => id === client.id,
@@ -48,6 +50,9 @@ export class WebsocketGateway
     if (userId) {
       this.userSockets.delete(userId);
       console.log(`Usuario ${userId} desconectado`);
+  
+      // ✅ Emitir estado 'offline' al resto
+      this.server.emit('user-status', { userId, status: 'offline' });
     }
   }
 
@@ -77,4 +82,5 @@ export class WebsocketGateway
     this.server.emit('chat', payload); // broadcast messages
     return payload;
   }
+
 }
