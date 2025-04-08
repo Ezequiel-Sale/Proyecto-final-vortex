@@ -65,7 +65,7 @@ export class DeliveryService {
   async findAllDelivery() {
     return this.prisma.delivery.findMany({
       where: { isDeleted: false },
-      include: { cart: true, user: true },
+      include: { cart: { include: { cartLines: { include: { product: true } } } }, user: true },
     });
   }
 
