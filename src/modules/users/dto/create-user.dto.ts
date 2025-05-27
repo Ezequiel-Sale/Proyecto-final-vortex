@@ -8,6 +8,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { i18nValidationMessage } from 'nestjs-i18n';
+import { RoleEnum } from 'src/common/constants';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -85,6 +86,14 @@ export class CreateUserDto {
   @IsString({ message: i18nValidationMessage('errors.isString') })
   @MaxLength(1000, { message: i18nValidationMessage('errors.maxLength', { value: 1000 }) })
   bio?: string;
+
+  @IsOptional()
+  @ApiProperty({
+    description: 'User role',
+    example: 'admin',
+    required: false
+  })
+  role?: RoleEnum;
 }
 
 export class UpdateUserDto extends PartialType(CreateUserDto) { }

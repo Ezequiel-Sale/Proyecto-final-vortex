@@ -90,11 +90,10 @@ export class DiscountService {
       throw new NotFoundException(`Discount with ID ${id} not found`);
     }
 
-    const updatedDiscount = await this.prisma.discount.update({
-      where: { id: id },
-      data: { isDeleted: true },
+    const deleteDiscount = await this.prisma.discount.delete({
+      where: { id },
     });
 
-    return updatedDiscount;
+    return deleteDiscount;
   }
 }
