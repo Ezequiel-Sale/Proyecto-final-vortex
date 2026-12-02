@@ -67,43 +67,11 @@ export class AuthController {
   }
 
   @Post('recovery-password')
-  @ApiOperation({ summary: 'Request password recovery' })
-  @ApiBody({ type: RecoverPasswordDto })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'Email recovery sent',
-    schema: {
-      properties: {
-        message: { type: 'string', example: 'An email to recover the password has been sent' },
-        status: { type: 'number', example: 200 }
-      }
-    }
-  })
-  @ApiResponse({ status: 404, description: 'User not found' })
   async recoveryPassword(@Body() recoverDto: RecoverPasswordDto) {
     return await this.authService.recoveryPassword(recoverDto);
   }
 
   @Post('reset-password/:token')
-  @ApiOperation({ summary: 'Reset password using token' })
-  @ApiParam({ 
-    name: 'token', 
-    required: true, 
-    description: 'JWT token received by email' 
-  })
-  @ApiBody({ type: ResetPasswordDto })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'Password updated successfully',
-    schema: {
-      properties: {
-        message: { type: 'string', example: 'Password updated successfully' },
-        status: { type: 'number', example: 200 }
-      }
-    }
-  })
-  @ApiResponse({ status: 401, description: 'Invalid or expired token' })
-  @ApiResponse({ status: 404, description: 'User not found' })
   async resetPassword(
     @Param('token') token: string,
     @Body() resetDto: ResetPasswordDto,

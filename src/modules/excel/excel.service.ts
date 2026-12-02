@@ -58,7 +58,7 @@ export class ExcelService {
     res.end();
   }
 
-  async readExcel(buffer: Buffer): Promise<any[]> {
+  async readExcel(buffer: ArrayBuffer): Promise<any[]> {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer);
     const worksheet = workbook.worksheets[0];

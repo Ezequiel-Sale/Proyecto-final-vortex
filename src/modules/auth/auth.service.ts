@@ -23,8 +23,8 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private messagingService: MessagingService,
-    private readonly i18n: I18nService,
     private configService: ConfigService,
+    private readonly i18n: I18nService,
   ) { }
 
   async register(user: CreateUserDto) {
@@ -149,52 +149,6 @@ export class AuthService {
     }
   }
 
-  async recoveryPassword(recoverDto: RecoverPasswordDto) {
-    try {
-      const { email } = recoverDto;
-      const findUser = await this.prisma.user.findUnique({
-        where: { email },
-      });
-
-      if (!findUser) {
-        throw new HttpException(
-          await this.i18n.translate('messages.userNotFound'),
-          HttpStatus.NOT_FOUND,
-        );
-      }
-
-      const payload: JwtPayload = {
-        id: findUser.id,
-        email: findUser.email,
-        role: findUser.role,
-      };
-
-      const { accessToken } = await this.createTokens(payload, '1h');
-
-      const cleanToken = accessToken.replace('Bearer ', '');
-
-      const messagingConfig = getMessagingConfig(this.configService);
-      await this.messagingService.sendRecoveryPassword({
-        from: messagingConfig.emailSender,
-        to: findUser.email,
-        url: `${messagingConfig.resetPasswordUrls.backoffice}/${cleanToken}`,
-      });
-
-      return {
-        message: await this.i18n.translate('messages.recoveryEmailSent'),
-        status: HttpStatus.OK,
-      };
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      throw new HttpException(
-        await this.i18n.translate('messages.serverError'),
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
-  }
-
   async resetPassword(resetDto: ResetPasswordDto, id: string) {
     try {
       console.log('Attempting reset password for user ID:', id);
@@ -245,6 +199,54 @@ export class AuthService {
       );
     }
   }
+
+  async recoveryPassword(recoverDto: RecoverPasswordDto) {
+    try {
+      const { email } = recoverDto;
+      const findUser = await this.prisma.user.findUnique({
+        where: { email },
+      });
+
+      if (!findUser) {
+        throw new HttpException(
+          await this.i18n.translate('messages.userNotFound'),
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
+      const payload: JwtPayload = {
+        id: findUser.id,
+        email: findUser.email,
+        role: findUser.role,
+      };
+
+      const { accessToken } = await this.createTokens(payload, '1h');
+
+      const cleanToken = accessToken.replace('Bearer ', '');
+
+      const messagingConfig = getMessagingConfig(this.configService);
+      await this.messagingService.sendRecoveryPassword({
+        from: messagingConfig.emailSender,
+        to: findUser.email,
+        url: `${messagingConfig.resetPasswordUrls.backoffice}/${cleanToken}`,
+      });
+
+      return {
+        message: await this.i18n.translate('messages.recoveryEmailSent'),
+        status: HttpStatus.OK,
+      };
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        await this.i18n.translate('messages.serverError'),
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  
 
   async resetPasswordWithToken(resetDto: ResetPasswordDto, token: string) {
     try {
